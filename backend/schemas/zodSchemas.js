@@ -76,3 +76,36 @@ export const expandedPostSchema = z.object({
 export const weeklyExpansionResponseSchema = z.object({
   posts: z.array(expandedPostSchema).min(1),
 });
+// --- Checkpoint 2: Post Update & Copy Regeneration Schemas ---
+export const updatePostSchema = z
+  .object({
+    title: z.string().trim().min(1).optional(),
+    hookAngle: z.string().trim().optional(),
+    caption: z.string().trim().min(1).optional(),
+    hashtags: z.array(z.string().trim()).optional(),
+    visualPrompt: z.string().trim().optional(),
+    reelScript: reelScriptSchema,
+    isSelected: z.boolean().optional(),
+    scheduledDate: z.string().min(8).optional(),
+    status: z.enum(["draft", "approved", "scheduled"]).optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Provide at least one field to update",
+  });
+
+export const regenerateCopySchema = z.object({
+  instruction: z
+    .string()
+    .trim()
+    .optional()
+    .default("Make it sharper, more engaging, and less generic."),
+});
+
+export const regeneratedCopyOutputSchema = z.object({
+  title: z.string().min(1),
+  hookAngle: z.string().min(1),
+  caption: z.string().min(1),
+  hashtags: z.array(z.string()),
+  visualPrompt: z.string().min(1),
+  reelScript: reelScriptSchema,
+});

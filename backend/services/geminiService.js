@@ -3,6 +3,7 @@ import {
   insightsOutputSchema,
   skeletonResponseSchema,
   weeklyExpansionResponseSchema,
+  regeneratedCopyOutputSchema,
 } from "../schemas/zodSchemas.js";
 
 const getClient = () => {
@@ -360,5 +361,70 @@ Strict Rules:
     expectedCount: weekSlots.length,
     maxOutputTokens: 16384,
     timeoutMs: 45000,
+  });
+};
+// --- 4. Regenerate Copy for a Single Post ---
+const REGENERATE_POST_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    hookAngle: { type: "string" },
+    caption: { type: "string" },
+    hashtags: { type: "array", items: { type: "string" } },
+    visualPrompt: { type: "string" },
+    reelScript: {
+      type: "object",
+      nullable: true,
+      properties: {
+        hook: { type: "string" },
+        scenes: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              onScreenText: { type: "string" },
+              voiceover: { type: "string" },
+              durationSec: { type: "number" },
+            },
+            required: ["onScreenText", "voiceover", "durationSec"],
+          },
+        },
+        cta: { type: "string" },
+      },
+      required: ["hook", "scenes", "cta"],
+    },
+  },
+  required: ["title", "hookAngle", "caption", "hashtags", "visualPrompt"],
+};
+
+export const regeneratePostCopy = async ({ brand, post, instruction }) => {
+  const prompt = `
+You are an expert LinkedIn copywriter for "${brand.name}" (${brand.industry}).
+Target Audience: ${brand.targetAudience}
+Brand Tone: ${brand.tone}
+
+Current Post:
+- Format: ${post.format}
+- Pillar: ${post.pillar}
+- Title: ${post.title}
+- Caption: ${post.caption}
+- Visual Prompt: ${post.visualPrompt}
+
+User Revision Instruction:
+"${instruction}"
+
+Rewrite this post following the user's instruction.
+Rules:
+1. Keep the format as "${post.format}".
+2. "hashtags": 3 to 5 relevant hashtags starting with #.
+3. "visualPrompt": Detailed image prompt ending with "no text, no letters, no watermark".
+4. "reelScript": Full script with hook, 5 scenes, and cta ONLY if format === "reel", otherwise null.
+`.trim();
+
+  return callGeminiStructured({
+    prompt,
+    jsonSchema: REGENERATE_POST_JSON_SCHEMA,
+    zodSchema: regeneratedCopyOutputSchema,
+    maxOutputTokens: 4096,
   });
 };

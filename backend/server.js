@@ -8,6 +8,7 @@ import { connectDB } from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import brandRoutes from "./routes/brandRoutes.js";
 import planRoutes from "./routes/planRoutes.js";
+import postRoutes from "./routes/postRoutes.js";
 
 dotenv.config();
 
@@ -37,7 +38,7 @@ app.get("/api/health", (req, res) => {
 // Checkpoint 1 Routes
 app.use("/api", brandRoutes);
 app.use("/api/plans", planRoutes);
-
+app.use("/api/posts", postRoutes);
 // Error Handlers (always last)
 app.use(notFound);
 app.use(errorHandler);

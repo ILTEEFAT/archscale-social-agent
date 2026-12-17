@@ -9,6 +9,7 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import brandRoutes from "./routes/brandRoutes.js";
 import planRoutes from "./routes/planRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
+import socialV1Routes from "./routes/socialV1Routes.js";
 
 dotenv.config();
 
@@ -16,7 +17,7 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use(cors());
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -39,6 +40,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api", brandRoutes);
 app.use("/api/plans", planRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/social/v1", socialV1Routes);
 // Error Handlers (always last)
 app.use(notFound);
 app.use(errorHandler);
